@@ -268,4 +268,4 @@ MonoBehaviour:
         passes: 2
         speed: 5
         pauseAtEdges: 0.3
-        damageOnContact: 1
+        damageOnContact: 0

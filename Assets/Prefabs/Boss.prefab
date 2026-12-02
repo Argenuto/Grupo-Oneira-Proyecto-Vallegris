@@ -138,8 +138,9 @@ GameObject:
   - component: {fileID: 904434515882004693}
   - component: {fileID: 2447029107782548578}
   - component: {fileID: 2716615016876609942}
-  - component: {fileID: 4951960513933506895}
   - component: {fileID: 1895304349663040185}
+  - component: {fileID: 9045020363147834469}
+  - component: {fileID: 7377833868525603524}
   m_Layer: 6
   m_Name: Boss
   m_TagString: Untagged
@@ -249,7 +250,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 718ac8a016b6d8846abb75fc9df2aa16, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossHealth
-  maxHealth: 350
+  maxHealth: 200
   onHealthChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -358,17 +359,17 @@ MonoBehaviour:
     onEnter:
       m_PersistentCalls:
         m_Calls: []
-  - name: Fase 2
-    startsAtHealthPercent: 66
+  - name: Fase 2 ataque
+    startsAtHealthPercent: 100
     pattern: {fileID: 0}
     decisionTree: {fileID: 11400000, guid: a4561e2bc9eef0744a2a82948068c02d, type: 2}
     fallbackAction:
-      rid: 3990496229728714911
+      rid: 3990496429695828058
     speedMultiplier: 1
     transitionInvulnerableTime: 1.75
     reactionDelay: 0.25
     minimumTelegraphDuration: 0.3
-    minimumPlayerWindow: 0.2
+    minimumPlayerWindow: 0.5
     maxComboActions: 1
     nearDistance: 2.5
     farDistance: 6
@@ -377,17 +378,17 @@ MonoBehaviour:
     onEnter:
       m_PersistentCalls:
         m_Calls: []
-  - name: Fase 3
-    startsAtHealthPercent: 33
+  - name: Fase
+    startsAtHealthPercent: 100
     pattern: {fileID: 0}
     decisionTree: {fileID: 11400000, guid: a13388223b7b69b4ba12267cfd85a034, type: 2}
     fallbackAction:
-      rid: 3990496229728714912
+      rid: 3990496429695828059
     speedMultiplier: 1
     transitionInvulnerableTime: 1.75
     reactionDelay: 0.25
     minimumTelegraphDuration: 0.3
-    minimumPlayerWindow: 0.15
+    minimumPlayerWindow: 0.5
     maxComboActions: 1
     nearDistance: 2.5
     farDistance: 6
@@ -400,11 +401,13 @@ MonoBehaviour:
   projectileSpawn: {fileID: 5528297061849295655}
   contactDamage: {fileID: 904434515882004693}
   sprite: {fileID: 7388006878143758021}
-  animator: {fileID: 4951960513933506895}
-  audioSource: {fileID: 1895304349663040185}
+  animator: {fileID: 9045020363147834469}
+  audioSource: {fileID: 7377833868525603524}
   autoStart: 0
   nearDistance: 2.5
   farDistance: 6
+  minRoomRatio: 0.6
+  maxUsefulDistanceRatio: 1.5
   onPhaseChanged:
     m_PersistentCalls:
       m_Calls: []
@@ -433,7 +436,7 @@ MonoBehaviour:
           m_PersistentCalls:
             m_Calls: []
         duration: 0.5
-    - rid: 3990496229728714911
+    - rid: 3990496429695828058
       type: {class: WaitAction, ns: , asm: Assembly-CSharp}
       data:
         enabled: 1
@@ -449,7 +452,7 @@ MonoBehaviour:
           m_PersistentCalls:
             m_Calls: []
         duration: 0.5
-    - rid: 3990496229728714912
+    - rid: 3990496429695828059
       type: {class: WaitAction, ns: , asm: Assembly-CSharp}
       data:
         enabled: 1
@@ -562,7 +565,104 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!95 &4951960513933506895
+--- !u!82 &1895304349663040185
+AudioSource:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7610599154412737012}
+  m_Enabled: 1
+  serializedVersion: 4
+  OutputAudioMixerGroup: {fileID: 0}
+  m_audioClip: {fileID: 0}
+  m_Resource: {fileID: 8300000, guid: bdea0ff1c3a54b640a67925bfc98bc51, type: 3}
+  m_PlayOnAwake: 0
+  m_Volume: 1
+  m_Pitch: 1
+  Loop: 0
+  Mute: 0
+  Spatialize: 0
+  SpatializePostEffects: 0
+  Priority: 128
+  DopplerLevel: 1
+  MinDistance: 1
+  MaxDistance: 500
+  Pan2D: 0
+  rolloffMode: 0
+  BypassEffects: 0
+  BypassListenerEffects: 0
+  BypassReverbZones: 0
+  rolloffCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    - serializedVersion: 3
+      time: 1
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  panLevelCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  spreadCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  reverbZoneMixCustomCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!95 &9045020363147834469
 Animator:
   serializedVersion: 7
   m_ObjectHideFlags: 0
@@ -584,7 +684,7 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
---- !u!82 &1895304349663040185
+--- !u!82 &7377833868525603524
 AudioSource:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Events;
 
 
 [RequireComponent(typeof(Rigidbody2D))]
@@ -69,6 +70,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private PlayerUI playerUI;
 
     public bool CanMove { get; set; } = true;
+    public UnityEvent onAttackStarted = new UnityEvent();
+    public bool IsGroundedForBoss => IsGrounded();
+    public Vector2 WorldVelocity => rb != null ? rb.linearVelocity : Vector2.zero;
     private Rigidbody2D rb;
     private PlayerInput playerInput;
     private InputAction jumpAction;
@@ -321,6 +325,7 @@ public class PlayerController : MonoBehaviour
 
     private void PerformAttack()
     {
+        onAttackStarted.Invoke();
         playerAudio.PlayAttack();
         nextAttackTime = Time.time + attackCooldown;
 

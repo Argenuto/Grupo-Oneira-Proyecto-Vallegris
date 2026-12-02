@@ -171,12 +171,13 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 03d59a36c2374e145808425b21a58100, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BossProjectile
-  damage: 10
+  damage: 13
   knockbackForce: 6
   targetLayers:
     serializedVersion: 2
     m_Bits: 256
   lifetime: 6
+  outOfArenaMargin: 4
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 1032

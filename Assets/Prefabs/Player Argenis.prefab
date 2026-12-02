@@ -371,9 +371,21 @@ PrefabInstance:
       propertyPath: m_Offset.y
       value: 0.012945652
       objectReference: {fileID: 0}
+    - target: {fileID: 2468823641995288856, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
+      propertyPath: m_SpriteTilingProperty.pivot.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2468823641995288856, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.x
+      value: 1.68
+      objectReference: {fileID: 0}
+    - target: {fileID: 2468823641995288856, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
+      propertyPath: m_SpriteTilingProperty.oldSize.y
+      value: 2.48
+      objectReference: {fileID: 0}
     - target: {fileID: 2704096062546783043, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: -1.28
+      value: -1.441
       objectReference: {fileID: 0}
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: sprite
@@ -390,7 +402,7 @@ PrefabInstance:
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: animator
       value: 
-      objectReference: {fileID: 6936124809823879605}
+      objectReference: {fileID: 5138011443555883550}
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: playerUI
       value: 
@@ -409,7 +421,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: attackRange
-      value: 1.74
+      value: 1.34
       objectReference: {fileID: 0}
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: audioSource
@@ -441,7 +453,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: attackDistance
-      value: 1.36
+      value: 1.57
       objectReference: {fileID: 0}
     - target: {fileID: 4094860165422834387, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: walkSFXInterval
@@ -485,11 +497,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4169674770420281951, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -303.2
+      value: 6.8
       objectReference: {fileID: 0}
     - target: {fileID: 4169674770420281951, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 3.7
+      value: 6.5
       objectReference: {fileID: 0}
     - target: {fileID: 4169674770420281951, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       propertyPath: m_LocalPosition.z
@@ -549,23 +561,26 @@ PrefabInstance:
       addedObject: {fileID: 1982064246553044810}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5462649244395891581}
+      insertIndex: 2
+      addedObject: {fileID: 5138011443555883550}
     - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
-      insertIndex: -1
+      insertIndex: 5
       addedObject: {fileID: 5028362890506888039}
     - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6936124809823879605}
+      insertIndex: 6
+      addedObject: {fileID: 5261261588505717113}
+    - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
+      insertIndex: 7
+      addedObject: {fileID: 7130356739137389506}
     - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       insertIndex: -1
       addedObject: {fileID: 632956679214801010}
     - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7130356739137389506}
+      addedObject: {fileID: 5483790902817804837}
     - targetCorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 5483790902817804837}
+      addedObject: {fileID: 4299211591279633207}
   m_SourcePrefab: {fileID: 100100000, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
 --- !u!4 &701346016590202478 stripped
 Transform:
@@ -577,7 +592,49 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 7902855792567983122, guid: 525d75da22ce26d41b7e03df2737ecb3, type: 3}
   m_PrefabInstance: {fileID: 3487483074247242801}
   m_PrefabAsset: {fileID: 0}
---- !u!114 &5462649244395891581
+--- !u!95 &5138011443555883550
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6758374822794143779}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 7016be9fb43287c4ebb42046876a6b2f, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
+--- !u!114 &5028362890506888039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6758374822794143779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a9ce43554af2e064a903563d96ea8b4c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MeleeAttack
+  damage: 10
+  knockbackForce: 6
+  targetLayers:
+    serializedVersion: 2
+    m_Bits: 64
+  animatorController: {fileID: 5138011443555883550}
+  audioSource: {fileID: 632956679214801010}
+  hitSFX: {fileID: 8300000, guid: 1cf384b839b15e14180ba84519e41a4b, type: 3}
+--- !u!114 &5261261588505717113
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -605,18 +662,18 @@ MonoBehaviour:
   onRevive:
     m_PersistentCalls:
       m_Calls: []
-  invulnerabilityDuration: 0.5
-  blinkInterval: 0.05
+  invulnerabilityDuration: 1
+  blinkInterval: 0.1
   renderers: []
   knockbackStunTime: 0.2
-  audioSource: {fileID: 632956679214801010}
-  hurtSFX: {fileID: 8300000, guid: 1da10c4980fa4c74abed10382f2a9dac, type: 3}
-  deathClip: {fileID: 8300000, guid: 68444cc61ca2be24c8feecdc60b9c1e3, type: 3}
+  audioSource: {fileID: 0}
+  hurtSFX: {fileID: 0}
+  deathClip: {fileID: 0}
   healthPrefsKey: PlayerCurrentHealth
   regenDelayAfterDamage: 5
   regenInterval: 1
   regenAmount: 1
---- !u!114 &5028362890506888039
+--- !u!114 &7130356739137389506
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -625,39 +682,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 6758374822794143779}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a9ce43554af2e064a903563d96ea8b4c, type: 3}
+  m_Script: {fileID: 11500000, guid: f22eda0f899471444b144900328e4f28, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::MeleeAttack
-  damage: 10
-  knockbackForce: 6
-  targetLayers:
-    serializedVersion: 2
-    m_Bits: 64
-  animatorController: {fileID: 6936124809823879605}
-  audioSource: {fileID: 632956679214801010}
-  hitSFX: {fileID: 8300000, guid: 1cf384b839b15e14180ba84519e41a4b, type: 3}
---- !u!95 &6936124809823879605
-Animator:
-  serializedVersion: 7
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6758374822794143779}
-  m_Enabled: 1
-  m_Avatar: {fileID: 0}
-  m_Controller: {fileID: 9100000, guid: 7016be9fb43287c4ebb42046876a6b2f, type: 2}
-  m_CullingMode: 0
-  m_UpdateMode: 0
-  m_ApplyRootMotion: 0
-  m_LinearVelocityBlending: 0
-  m_StabilizeFeet: 0
-  m_AnimatePhysics: 0
-  m_WarningMessage: 
-  m_HasTransformHierarchy: 1
-  m_AllowConstantClipSamplingOptimization: 1
-  m_KeepAnimatorStateOnDisable: 0
-  m_WriteDefaultValuesOnDisable: 0
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
+  interactPromptSprite: {fileID: 2400444390978272785}
+  interactPromptBG: {fileID: 3125526538522609063}
+  promptFadeDuration: 0.2
 --- !u!82 &632956679214801010
 AudioSource:
   m_ObjectHideFlags: 0
@@ -755,21 +785,6 @@ AudioSource:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
---- !u!114 &7130356739137389506
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6758374822794143779}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f22eda0f899471444b144900328e4f28, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::PlayerUI
-  interactPromptSprite: {fileID: 2400444390978272785}
-  interactPromptBG: {fileID: 3125526538522609063}
-  promptFadeDuration: 0.2
 --- !u!114 &5483790902817804837
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -786,3 +801,21 @@ MonoBehaviour:
   jumpSFX: {fileID: 8300000, guid: 546a67d20caa4484384924c9efcc7c39, type: 3}
   attackSFX: {fileID: 8300000, guid: fc8dd3dc2222aa44390d336e0e2d8270, type: 3}
   walkSFXInterval: 0.6
+--- !u!114 &4299211591279633207
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6758374822794143779}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea23f6877fcaf074fbbb52ac722c3e98, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerStatusEffects
+  onBlindStart:
+    m_PersistentCalls:
+      m_Calls: []
+  onBlindEnd:
+    m_PersistentCalls:
+      m_Calls: []

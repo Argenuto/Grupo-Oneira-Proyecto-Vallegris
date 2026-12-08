@@ -26,6 +26,7 @@ public class MoveToAction : BossAction
         }
         finally
         {
+            ctx.StopHorizontal();
             SetWalking(ctx, false);
         }
     }

@@ -98,6 +98,13 @@ public class PlayerController : MonoBehaviour
     // Climb State Variables
     private bool isTouchingWall;
     private bool isClimbing;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private bool trackingJumpForBossDebug;
+    private float jumpStartTime;
+    private float jumpStartX;
+    private float jumpStartY;
+    private float jumpMaxHeight;
+#endif
 
     public enum PlayerState
     {
@@ -201,7 +208,37 @@ public class PlayerController : MonoBehaviour
         {
             ExecuteJump();
         }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        UpdateJumpTelemetry(grounded);
+#endif
     }
+
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+    private void UpdateJumpTelemetry(bool grounded)
+    {
+        if (!trackingJumpForBossDebug)
+            return;
+
+        if (CurrentState == PlayerState.Climbing || CurrentState == PlayerState.Locked)
+        {
+            trackingJumpForBossDebug = false;
+            return;
+        }
+
+        float height = isGravityInverted ? (jumpStartY - transform.position.y) : (transform.position.y - jumpStartY);
+        if (height > jumpMaxHeight)
+            jumpMaxHeight = height;
+
+        if (Time.time - jumpStartTime > 0.05f && grounded)
+        {
+            float airtime = Time.time - jumpStartTime;
+            float reachX = Mathf.Abs(transform.position.x - jumpStartX);
+            BossDebug.PlayerJump(airtime, jumpMaxHeight, reachX, jumpStartX);
+            trackingJumpForBossDebug = false;
+        }
+    }
+#endif
 
     private void ExecuteJump()
     {
@@ -217,6 +254,13 @@ public class PlayerController : MonoBehaviour
         jumpBufferCounter = 0f;
         coyoteTimeCounter = 0f;
         isJumping = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        trackingJumpForBossDebug = true;
+        jumpStartTime = Time.time;
+        jumpStartX = transform.position.x;
+        jumpStartY = transform.position.y;
+        jumpMaxHeight = 0f;
+#endif
         playerAudio.PlayJump();
     }
     private void FixedUpdate()

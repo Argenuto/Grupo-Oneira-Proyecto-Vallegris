@@ -31,7 +31,12 @@ public class PatrolAction : BossAction
 
             for (int i = 0; i < passes; i++)
             {
-                yield return ctx.MoveToX(goRight ? right : left, speed);
+                float targetX = goRight ? right : left;
+                float effectiveSpeed = Mathf.Max(0.1f, speed * ctx.speedMultiplier);
+                float passTimeout = Mathf.Abs(targetX - ctx.Position.x) / effectiveSpeed + 1f;
+                yield return ctx.MoveToX(targetX, speed, passTimeout);
+                if (ctx.LastMoveWasBlocked)
+                    break;
                 goRight = !goRight;
                 if (pauseAtEdges > 0f)
                     yield return new WaitForSeconds(pauseAtEdges / Mathf.Max(0.1f, ctx.speedMultiplier));
@@ -39,6 +44,7 @@ public class PatrolAction : BossAction
         }
         finally
         {
+            ctx.StopHorizontal();
             ctx.SetContactDamage(false);
             SetWalking(ctx, false);
         }

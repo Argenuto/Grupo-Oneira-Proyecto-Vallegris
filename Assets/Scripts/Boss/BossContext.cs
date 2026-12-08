@@ -25,10 +25,15 @@ public class BossContext
     public AudioSource audioSource;
     public float speedMultiplier = 1f;
     public float minimumTelegraphDuration = 0.25f;
+    public bool LastMoveWasBlocked { get; private set; }
+    public bool IsMoveOrdered { get; set; }
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
     public string CurrentActionEndReason { get; private set; }
     private BossAction currentAction;
+    private float currentActionStartTime;
+    private float currentActionStartX;
     public string CurrentActionName => currentAction != null ? BossDebug.ActionName(currentAction) : "none";
+    public float CurrentActionStartX => currentActionStartX;
 #endif
 
     public Vector2 Position => rb != null ? rb.position : boss != null ? (Vector2)boss.transform.position : Vector2.zero;
@@ -96,6 +101,8 @@ public class BossContext
     {
         currentAction = action;
         CurrentActionEndReason = null;
+        currentActionStartTime = Time.time;
+        currentActionStartX = Position.x;
     }
 
     public void EndAction(BossAction action)
@@ -107,6 +114,23 @@ public class BossContext
         }
     }
 
+    /// <summary>
+    /// Fuerza el cierre y registro de la acción activa cuando la corrutina se cancela externamente.
+    /// </summary>
+    public void ForceEndActiveAction(string reason)
+    {
+        if (currentAction == null)
+            return;
+
+        BossAction ended = currentAction;
+        string finalReason = !string.IsNullOrEmpty(CurrentActionEndReason) ? CurrentActionEndReason : reason;
+        float velEnd = rb != null ? rb.linearVelocity.x : 0f;
+        BossDebug.ActionEnded(ended, Time.time - currentActionStartTime, true, finalReason,
+                              currentActionStartX, Position.x, velEnd);
+        currentAction = null;
+        CurrentActionEndReason = null;
+    }
+
     public void SetActionEndReason(string reason)
     {
         if (currentAction != null && CurrentActionEndReason == null)
@@ -116,15 +140,17 @@ public class BossContext
 
     public void StopHorizontal()
     {
+        IsMoveOrdered = false;
         if (rb != null)
             rb.linearVelocity = new Vector2(0f, rb.linearVelocity.y);
     }
 
     /// <summary>
-    /// Camina en X hasta llegar (o hasta agotar el timeout).
+    /// Camina en X hasta llegar (o hasta agotar el timeout o quedar bloqueado).
     /// </summary>
     public IEnumerator MoveToX(float x, float speed, float timeout = 8f, bool faceMovement = true)
     {
+        LastMoveWasBlocked = false;
         if (rb == null)
             yield break;
 
@@ -132,30 +158,54 @@ public class BossContext
             x = Mathf.Clamp(x, arena.LeftX, arena.RightX);
 
         float t = 0f;
-        while (t < timeout)
+        float checkWindowStart = 0f;
+        float checkWindowStartX = rb.position.x;
+        IsMoveOrdered = true;
+
+        try
         {
-            if (boss == null || !boss.FightActive)
-                break;
+            while (t < timeout)
+            {
+                if (boss == null || !boss.FightActive)
+                    break;
 
-            float diff = x - rb.position.x;
-            float velocity = speed * speedMultiplier;
-            if (Mathf.Abs(diff) <= Mathf.Max(0.05f, velocity * Time.fixedDeltaTime))
-                break;
+                float diff = x - rb.position.x;
+                float velocity = speed * speedMultiplier;
+                if (Mathf.Abs(diff) <= Mathf.Max(0.05f, velocity * Time.fixedDeltaTime))
+                    break;
 
-            float dir = Mathf.Sign(diff);
-            if (faceMovement)
-                FaceDirection(dir);
-            rb.linearVelocity = new Vector2(dir * velocity, rb.linearVelocity.y);
+                float dir = Mathf.Sign(diff);
+                if (faceMovement)
+                    FaceDirection(dir);
+                rb.linearVelocity = new Vector2(dir * velocity, rb.linearVelocity.y);
 
-            t += Time.fixedDeltaTime;
-            yield return new WaitForFixedUpdate();
-        }
+                t += Time.fixedDeltaTime;
+                yield return new WaitForFixedUpdate();
+
+                if (velocity > 1f && t - checkWindowStart >= 1.0f)
+                {
+                    if (Mathf.Abs(rb.position.x - checkWindowStartX) < 0.15f)
+                    {
+                        LastMoveWasBlocked = true;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+                        SetActionEndReason("blocked");
+#endif
+                        break;
+                    }
+
+                    checkWindowStart = t;
+                    checkWindowStartX = rb.position.x;
+                }
+            }
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
-        if (t >= timeout && Mathf.Abs(x - rb.position.x) > Mathf.Max(0.05f, speed * speedMultiplier * Time.fixedDeltaTime))
-            SetActionEndReason("timeout");
+            if (!LastMoveWasBlocked && t >= timeout && Mathf.Abs(x - rb.position.x) > Mathf.Max(0.05f, speed * speedMultiplier * Time.fixedDeltaTime))
+                SetActionEndReason("timeout");
 #endif
-
-        StopHorizontal();
+        }
+        finally
+        {
+            StopHorizontal();
+        }
     }
 }

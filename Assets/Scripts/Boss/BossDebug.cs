@@ -37,6 +37,17 @@ public static class BossDebug
     private static int backstepBlocked;
     private static float maxOver;
     private static float timeOutside;
+    private static int jumpCount;
+    private static float jumpAirtimeSum;
+    private static float jumpApexSum;
+    private static float jumpReachSum;
+    private static float maxDist;
+    private static float distSum;
+    private static int distSamples;
+    private static float timeBeyondEngage;
+    private static int waveNotJumpable;
+    private static float timeInMelee;
+    private static int hitsLanded;
 
     private static bool active;
     private static bool summaryWritten;
@@ -44,6 +55,8 @@ public static class BossDebug
     public static bool Enabled = true;
     public static bool IsActive => active && Enabled;
     public static float FightStartTime => fightStartTime;
+    public static float JumpAirtimeAvg => jumpCount > 0 ? jumpAirtimeSum / jumpCount : 0f;
+    public static float JumpApexAvg => jumpCount > 0 ? jumpApexSum / jumpCount : 0f;
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
     public static void Begin()
@@ -77,6 +90,17 @@ public static class BossDebug
         backstepBlocked = 0;
         maxOver = 0f;
         timeOutside = 0f;
+        jumpCount = 0;
+        jumpAirtimeSum = 0f;
+        jumpApexSum = 0f;
+        jumpReachSum = 0f;
+        maxDist = 0f;
+        distSum = 0f;
+        distSamples = 0;
+        timeBeyondEngage = 0f;
+        waveNotJumpable = 0;
+        timeInMelee = 0f;
+        hitsLanded = 0;
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         if (BossProjectile.ActiveProjectileCount == 0)
             BossProjectile.ResetDebugIds();
@@ -115,7 +139,7 @@ public static class BossDebug
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-    public static void Decision(int phase, string leaf, string distanceBand, float distance, IList<string> candidates, IList<string> excluded, string chosen, bool adaptive, string traceSuffix, float bossX, float playerX, float room, float overLimit)
+    public static void Decision(int phase, string leaf, string distanceBand, float distance, IList<string> candidates, IList<string> excluded, string chosen, bool adaptive, string traceSuffix, float bossX, float playerX, float room, float overLimit, float engageDistance = 0f)
     {
         if (!IsActive)
             return;
@@ -128,9 +152,27 @@ public static class BossDebug
         string baseMsg = $"phase={phase} distBand={Clean(distanceBand)} dist={Format(distance)} leaf={Clean(leaf)} chosen={Clean(chosen)} candidates={Quote(Join(candidates))} excluded={Quote(Join(excluded))} adaptive={adaptive.ToString().ToLowerInvariant()}";
         if (!string.IsNullOrEmpty(traceSuffix))
             baseMsg += " " + traceSuffix;
-        baseMsg += $" bossX={Format(bossX)} playerX={(float.IsNaN(playerX) ? "none" : Format(playerX))} room={Format(room)} overLimit={Format(overLimit)}";
+        baseMsg += $" bossX={Format(bossX)} playerX={(float.IsNaN(playerX) ? "none" : Format(playerX))} room={Format(room)} overLimit={Format(overLimit)} engage={Format(engageDistance)}";
 
         Log("DECISION", baseMsg);
+    }
+
+    /// <summary>
+    /// Acumula métricas de distancia entre Val y el jefe durante la pelea.
+    /// </summary>
+    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    public static void RecordDistanceSample(float distance, float engageDistance, float deltaTime)
+    {
+        if (!IsActive || deltaTime <= 0f)
+            return;
+
+        maxDist = Mathf.Max(maxDist, distance);
+        distSum += distance;
+        distSamples++;
+        if (engageDistance > 0f && distance > engageDistance)
+            timeBeyondEngage += deltaTime;
+        if (distance < 2.5f)
+            timeInMelee += deltaTime;
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
@@ -152,7 +194,8 @@ public static class BossDebug
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-    public static void ActionEnded(BossAction action, float totalDuration, bool interrupted, string reason)
+    public static void ActionEnded(BossAction action, float totalDuration, bool interrupted, string reason,
+                                   float xStart = 0f, float xEnd = 0f, float velEnd = 0f)
     {
         if (!IsActive || action == null)
             return;
@@ -160,6 +203,7 @@ public static class BossDebug
         string message = $"name={ActionName(action)} totalDur={Format(totalDuration)} interrupted={interrupted.ToString().ToLowerInvariant()}";
         if (!string.IsNullOrEmpty(reason))
             message += $" reason={Clean(reason)}";
+        message += $" xStart={Format(xStart)} xEnd={Format(xEnd)} velEnd={Format(velEnd)}";
         Log("ACTION_END", message);
     }
 
@@ -171,6 +215,38 @@ public static class BossDebug
 
         playerAttacks++;
         Log("PLAYER_ATTACK", $"streak={streak} adaptationActive={adaptationActive.ToString().ToLowerInvariant()}");
+    }
+
+    /// <summary>
+    /// Registra la telemetría de un salto completado por el jugador.
+    /// </summary>
+    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    public static void PlayerJump(float airtime, float apex, float reachX, float startX)
+    {
+        if (!IsActive)
+            return;
+
+        jumpCount++;
+        jumpAirtimeSum += Mathf.Max(0f, airtime);
+        jumpApexSum += Mathf.Max(0f, apex);
+        jumpReachSum += Mathf.Max(0f, reachX);
+        Log("PLAYER_JUMP", $"airtime={Format(airtime)} apex={Format(apex)} reachX={Format(reachX)} startX={Format(startX)}");
+    }
+
+    /// <summary>
+    /// Registra la comprobación de justicia (R1/R2) al lanzar una oleada de proyectiles.
+    /// </summary>
+    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    public static void WaveCheck(string type, float span, float airtime, float speed, bool jumpable,
+                                 string rule, float bandTop, float limit)
+    {
+        if (!IsActive)
+            return;
+
+        if (!jumpable)
+            waveNotJumpable++;
+
+        Log("WAVE_CHECK", $"type={Clean(type)} span={Format(span)} airtime={Format(airtime)} speed={Format(speed)} jumpable={jumpable.ToString().ToLowerInvariant()} rule={Clean(rule)} bandTop={Format(bandTop)} limit={Format(limit)}");
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
@@ -225,14 +301,26 @@ public static class BossDebug
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
-    public static void BossOutOfBounds(float x, float limit, float over, string action, float playerX, bool touchingWall)
+    public static void BossOutOfBounds(float x, float limit, float over, string action, float playerX, string wallContact, float velX)
     {
         if (!IsActive)
             return;
 
         outOfBounds++;
         maxOver = Mathf.Max(maxOver, over);
-        Log("BOSS_OUT_OF_BOUNDS", $"x={Format(x)} limit={Format(limit)} over={Format(over)} action={Clean(action)} playerX={(float.IsNaN(playerX) ? "none" : Format(playerX))} touchingWall={(touchingWall ? 1 : 0)}");
+        Log("BOSS_OUT_OF_BOUNDS", $"x={Format(x)} limit={Format(limit)} over={Format(over)} action={Clean(action)} playerX={(float.IsNaN(playerX) ? "none" : Format(playerX))} wallContact={Clean(wallContact)} velX={Format(velX)}");
+    }
+
+    /// <summary>
+    /// Registra cuando el jefe es desplazado sin orden de movimiento estando cerca de Val.
+    /// </summary>
+    [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
+    public static void BossPushed(float fromX, float toX, float displacement, float playerDist)
+    {
+        if (!IsActive)
+            return;
+
+        Log("BOSS_PUSHED", $"fromX={Format(fromX)} toX={Format(toX)} disp={Format(displacement)} playerDist={Format(playerDist)}");
     }
 
     [Conditional("UNITY_EDITOR"), Conditional("DEVELOPMENT_BUILD")]
@@ -341,6 +429,8 @@ public static class BossDebug
 
         float applied = AppliedDamage(damageInfo.amount, currentHealth, maxHealth);
         bossDamageTaken += applied;
+        if (applied > 0f)
+            hitsLanded++;
         Log("DMG", $"src=PlayerAttack dmg={Format(applied)} target=Boss targetHp={Format(currentHealth + applied)}->{Format(currentHealth)} recoveryMult={Format(recoveryMultiplier)} phase={phase}");
     }
 
@@ -404,6 +494,28 @@ public static class BossDebug
         fields.Add($"maxOver={Format(maxOver)}");
         fields.Add($"timeOutside={Format(timeOutside + Mathf.Max(0f, ongoingTimeOutside))}");
         fields.Add($"backstepBlocked={backstepBlocked}");
+        float jumpAirtimeAvg = jumpCount > 0 ? jumpAirtimeSum / jumpCount : 0f;
+        float jumpApexAvg = jumpCount > 0 ? jumpApexSum / jumpCount : 0f;
+        float jumpReachAvg = jumpCount > 0 ? jumpReachSum / jumpCount : 0f;
+        fields.Add($"jumpAirtimeAvg={Format(jumpAirtimeAvg)}");
+        fields.Add($"jumpApexAvg={Format(jumpApexAvg)}");
+        fields.Add($"jumpReachAvg={Format(jumpReachAvg)}");
+        fields.Add($"jumps={jumpCount}");
+        float avgDist = distSamples > 0 ? distSum / distSamples : 0f;
+        fields.Add($"maxDist={Format(maxDist)}");
+        fields.Add($"avgDist={Format(avgDist)}");
+        fields.Add($"timeBeyondEngage={Format(timeBeyondEngage)}");
+        fields.Add($"waveNotJumpable={waveNotJumpable}");
+        float effDps = duration > 0f ? bossDamageTaken / duration : 0f;
+        float hitRate = duration > 0f ? hitsLanded / duration : 0f;
+        const float targetDur = 90f;
+        float deltaDur = duration - targetDur;
+        fields.Add($"effDps={Format(effDps)}");
+        fields.Add($"timeInMelee={Format(timeInMelee)}");
+        fields.Add($"hitsLanded={hitsLanded}");
+        fields.Add($"hitRate={Format(hitRate)}");
+        fields.Add($"targetDur={Format(targetDur)}");
+        fields.Add($"deltaDur={Format(deltaDur)}");
         Emit("[BOSSDBG][SUMMARY] " + string.Join(" ", fields), true);
         active = false;
         PersistHistory();

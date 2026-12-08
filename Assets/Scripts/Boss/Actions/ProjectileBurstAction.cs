@@ -49,6 +49,11 @@ public class ProjectileBurstAction : BossAction
         yield return new WaitForSeconds(chargeDuration / Mathf.Max(0.1f, ctx.speedMultiplier));
 
         PlaySFX(throwBall, ctx);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        float effectiveInterval = intervalBetweenShots / Mathf.Max(0.1f, ctx.speedMultiplier);
+        float burstSpan = count > 1 ? (count - 1) * effectiveInterval * projectileSpeed : 0f;
+        BossActionUtilities.LogWaveCheck(ctx, "Burst", burstSpan, projectileSpeed, origin, baseAngle, spreadAngle, effectiveInterval, count);
+#endif
 
         for (int i = 0; i < count; i++)
         {

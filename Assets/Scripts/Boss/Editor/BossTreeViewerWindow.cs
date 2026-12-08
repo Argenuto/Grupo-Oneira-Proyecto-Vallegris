@@ -52,20 +52,30 @@ public class BossTreeViewerWindow : EditorWindow
         AssemblyReloadEvents.afterAssemblyReload -= OnAfterAssemblyReload;
     }
 
-    private void OnPlayModeStateChanged(PlayModeStateChange state)
+private void OnPlayModeStateChanged(PlayModeStateChange state)
     {
-        if (state == PlayModeStateChange.EnteredPlayMode || state == PlayModeStateChange.ExitingPlayMode)
-        {
-            lastSeenTraceVersion = -1;
-            selectedHistoryRecord = null;
-            RefreshTargetBoss();
-            RebuildCanvas();
-        }
+        if (state != PlayModeStateChange.EnteredPlayMode && state != PlayModeStateChange.ExitingPlayMode)
+            return;
+
+        lastSeenTraceVersion = -1;
+        selectedHistoryRecord = null;
+
+        // Si la interfaz aún no existe (recarga de dominio), CreateGUI se encarga después.
+        if (canvas == null || phasePopup == null || detailScrollView == null)
+            return;
+
+        RefreshTargetBoss();
+        RebuildCanvas();
     }
 
-    private void OnAfterAssemblyReload()
+private void OnAfterAssemblyReload()
     {
         lastSeenTraceVersion = -1;
+
+        // Si la interfaz aún no existe, CreateGUI se encarga después.
+        if (canvas == null || phasePopup == null || detailScrollView == null)
+            return;
+
         RefreshTargetBoss();
         RebuildCanvas();
     }
@@ -289,6 +299,10 @@ public class BossTreeViewerWindow : EditorWindow
 
     private void UpdatePhaseOptions()
     {
+        // La interfaz aún no está creada (por ejemplo, durante una recarga de dominio).
+        if (phasePopup == null)
+            return;
+
         if (targetBoss == null || targetBoss.phases == null || targetBoss.phases.Count == 0)
         {
             phasePopup?.SetEnabled(false);
@@ -415,6 +429,9 @@ public class BossTreeViewerWindow : EditorWindow
 
     private void UpdateDetailPanel()
     {
+        if (detailScrollView == null)
+            return;
+
         detailScrollView.Clear();
 
         if (selectedNode == null)

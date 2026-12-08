@@ -128,6 +128,7 @@ public class DashAction : BossAction
         float elapsed = 0f;
         SetWalking(ctx, true);
         ctx.SetContactDamage(damageOnContact);
+        ctx.IsMoveOrdered = true;
 
         try
         {
@@ -211,6 +212,7 @@ public class BackstepAction : BossAction
         }
         finally
         {
+            ctx.StopHorizontal();
             SetWalking(ctx, false);
         }
     }
@@ -252,6 +254,9 @@ public class ProjectileFanAction : BossAction
 
         Vector2 aim = ctx.HasLivingPlayer ? (Vector2)ctx.player.position - origin : Vector2.left;
         float baseAngle = Mathf.Atan2(aim.y, aim.x) * Mathf.Rad2Deg;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        BossActionUtilities.LogWaveCheck(ctx, "Fan", 0f, projectileSpeed, origin, baseAngle, spreadAngle, 0f, 1);
+#endif
         int spawned = 0;
 
         for (int i = 0; i < projectileCount && BossProjectile.CanSpawn(); i++)
@@ -309,6 +314,13 @@ public class ProjectilePairAction : BossAction
         if (ctx.animator != null)
             ctx.animator.SetTrigger("charging attack");
         BossActionUtilities.Play(chargeClip, ctx);
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        Vector2 waveAim = ctx.HasLivingPlayer ? (Vector2)ctx.player.position - firstOrigin : Vector2.left;
+        float waveAngle = Mathf.Atan2(waveAim.y, waveAim.x) * Mathf.Rad2Deg;
+        float effectivePairInterval = delayBetweenPairs / Mathf.Max(0.1f, ctx.speedMultiplier);
+        float pairSpan = pairCount > 1 ? (pairCount - 1) * effectivePairInterval * projectileSpeed : 0f;
+        BossActionUtilities.LogWaveCheck(ctx, "Pair", pairSpan, projectileSpeed, firstUpper, waveAngle, 0f, effectivePairInterval, pairCount);
+#endif
 
         int spawned = 0;
         bool blocked = false;
@@ -507,5 +519,38 @@ internal static class BossActionUtilities
         }
 
         activeHazardMarkers.Clear();
+    }
+
+    /// <summary>
+    /// Evalúa y registra las reglas R1 y R2 para una oleada de proyectiles.
+    /// </summary>
+    public static void LogWaveCheck(BossContext ctx, string type, float span, float speed,
+                                    Vector2 topOrigin, float baseAngleDeg, float spreadAngleDeg,
+                                    float effectiveInterval, int groupCount)
+    {
+        if (!BossDebug.IsActive || ctx == null)
+            return;
+
+        float airtime = BossDebug.JumpAirtimeAvg > 0f ? BossDebug.JumpAirtimeAvg : 0.60f;
+        float apex = BossDebug.JumpApexAvg > 0f ? BossDebug.JumpApexAvg : 2.0f;
+        float groundY = ctx.arena != null ? ctx.arena.FloorY : ctx.Position.y;
+        float limit = groundY + 0.8f * apex;
+
+        float topAngleRad = (baseAngleDeg + spreadAngleDeg * 0.5f) * Mathf.Deg2Rad;
+        Vector2 topDir = new Vector2(Mathf.Cos(topAngleRad), Mathf.Sin(topAngleRad));
+        float bandTop = topOrigin.y;
+        if (ctx.HasLivingPlayer && Mathf.Abs(topDir.x) > 0.1f)
+        {
+            float distX = Mathf.Abs(ctx.player.position.x - topOrigin.x);
+            float projectedY = topOrigin.y + topDir.y * (distX / Mathf.Abs(topDir.x));
+            bandTop = Mathf.Max(bandTop, projectedY);
+        }
+
+        bool r1Ok = bandTop < limit;
+        bool r2Ok = groupCount <= 1 || span <= airtime * speed || effectiveInterval >= airtime + 0.25f;
+        bool jumpable = r1Ok && r2Ok;
+        string rule = (!r1Ok && !r2Ok) ? "R1,R2" : (!r1Ok ? "R1" : "R2");
+
+        BossDebug.WaveCheck(type, span, airtime, speed, jumpable, rule, bandTop, limit);
     }
 }

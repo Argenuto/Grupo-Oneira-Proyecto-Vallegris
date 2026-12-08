@@ -132,7 +132,8 @@ public abstract class BossAction
 
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
             string reason = ctx != null ? ctx.CurrentActionEndReason : null;
-            if (!completed && string.IsNullOrEmpty(reason))
+            bool interrupted = !completed || reason == "blocked";
+            if (interrupted && string.IsNullOrEmpty(reason))
             {
                 if (ctx != null && ctx.boss != null && ctx.boss.CurrentPhaseIndex != startPhase)
                     reason = "phaseChange";
@@ -141,7 +142,10 @@ public abstract class BossAction
                 else
                     reason = "interrupted";
             }
-            BossDebug.ActionEnded(this, Time.time - startTime, !completed, reason ?? string.Empty);
+            float xStart = ctx != null ? ctx.CurrentActionStartX : 0f;
+            float xEnd = ctx != null ? ctx.Position.x : 0f;
+            float velEnd = ctx != null && ctx.rb != null ? ctx.rb.linearVelocity.x : 0f;
+            BossDebug.ActionEnded(this, Time.time - startTime, interrupted, reason ?? string.Empty, xStart, xEnd, velEnd);
             if (ctx != null)
                 ctx.EndAction(this);
 #endif

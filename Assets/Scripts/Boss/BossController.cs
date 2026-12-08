@@ -24,6 +24,11 @@ public class BossController : MonoBehaviour
     [TabGroup("Boss", "Cerebro"), Min(0f)] public float farDistance = 6f;
     [TabGroup("Boss", "Cerebro"), Min(0f)] public float minRoomRatio = 0.6f;
     [TabGroup("Boss", "Cerebro"), Min(0f)] public float maxUsefulDistanceRatio = 1.5f;
+    [TabGroup("Boss", "Cerebro"), Range(0.1f, 1f)] public float engageFraction = 0.5f;
+    [TabGroup("Boss", "Cerebro"), Range(0.1f, 1f)] public float comfortFraction = 0.33f;
+
+    public float EngageDistance { get; private set; }
+    public float ComfortDistance { get; private set; }
 
     [TabGroup("Boss", "Eventos")] public UnityEvent<int> onPhaseChanged = new UnityEvent<int>();
     [TabGroup("Boss", "Eventos")] public UnityEvent onPatternLoop = new UnityEvent();
@@ -61,6 +66,9 @@ public class BossController : MonoBehaviour
     private float outsideArenaSince;
     private float nextOutOfBoundsLogTime;
     private float nextBoundsCheckTime;
+    private readonly ContactPoint2D[] wallContactsBuffer = new ContactPoint2D[16];
+    private float uncommandedAnchorX;
+    private float nextPushLogTime;
 #endif
     private Health observedPlayerHealth;
     private PlayerController playerController;
@@ -113,6 +121,14 @@ public class BossController : MonoBehaviour
         }
 
         ctx.SetContactDamage(false);
+        UpdateArenaDistances();
+    }
+
+    private void UpdateArenaDistances()
+    {
+        float arenaWidth = arena != null ? Mathf.Max(0f, arena.RightX - arena.LeftX) : 24f;
+        EngageDistance = engageFraction * arenaWidth;
+        ComfortDistance = comfortFraction * arenaWidth;
     }
 
     private void Start()
@@ -123,7 +139,7 @@ public class BossController : MonoBehaviour
     private void OnDisable()
     {
         bool summarizeFight = FightActive;
-        string reason = health != null && health.IsDead ? "bossDead" : "stopped";
+        string reason = health != null && health.IsDead ? "death" : "stopped";
         StopRoutine(reason);
         FightActive = false;
         if (summarizeFight)
@@ -148,6 +164,7 @@ public class BossController : MonoBehaviour
             CheckBossBounds();
             nextBoundsCheckTime = Time.time + 0.25f;
         }
+        CheckBossPushed();
 #endif
 
         if (!ctx.HasLivingPlayer)
@@ -166,6 +183,9 @@ public class BossController : MonoBehaviour
         PlayerIdleDuration = idleTimer;
         float distance = Mathf.Abs(ctx.player.position.x - ctx.Position.x);
         farPlayerTimer = distance > FarDistance ? farPlayerTimer + Time.deltaTime : 0f;
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        BossDebug.RecordDistanceSample(distance, EngageDistance, Time.deltaTime);
+#endif
     }
 
     [Button(ButtonSizes.Medium), HideInEditorMode]
@@ -181,6 +201,7 @@ public class BossController : MonoBehaviour
         ctx.player = playerObject != null ? playerObject.transform : null;
         CurrentPhaseIndex = -1;
         FightActive = true;
+        UpdateArenaDistances();
         BossDebug.Begin();
         BossDebug.SetPhaseCount(phases.Count);
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
@@ -189,6 +210,8 @@ public class BossController : MonoBehaviour
         outsideArenaSince = 0f;
         nextOutOfBoundsLogTime = float.NegativeInfinity;
         nextBoundsCheckTime = Time.time;
+        uncommandedAnchorX = ctx.Position.x;
+        nextPushLogTime = float.NegativeInfinity;
 #endif
         float playerHealth = observedPlayerHealth != null ? observedPlayerHealth.CurrentHealth : 0f;
         BossDebug.Log("FIGHT_START", $"bossHp={BossDebug.Format(health != null ? health.CurrentHealth : 0f)} playerHp={BossDebug.Format(playerHealth)} phases={phases.Count}");
@@ -282,23 +305,49 @@ public class BossController : MonoBehaviour
             return;
 
         float limit = x < left ? left : right;
-        bool touchingWall = false;
-        if (groundLayerMask != 0 && bossColliders != null)
-        {
-            foreach (Collider2D bossCollider in bossColliders)
-            {
-                if (bossCollider != null && bossCollider.enabled && bossCollider.IsTouchingLayers(groundLayerMask))
-                {
-                    touchingWall = true;
-                    break;
-                }
-            }
-        }
+        string wallContact = ResolveWallContact();
+        float velX = rb != null ? rb.linearVelocity.x : 0f;
         float playerX = ctx.HasLivingPlayer ? ctx.player.position.x : float.NaN;
         BossDebug.BossOutOfBounds(x, limit, over,
                                   string.IsNullOrEmpty(actionName) ? ctx.CurrentActionName : actionName,
-                                  playerX, touchingWall);
+                                  playerX, wallContact, velX);
         nextOutOfBoundsLogTime = Time.time + 1f;
+    }
+
+    private string ResolveWallContact()
+    {
+        if (rb == null)
+            return "none";
+
+        int count = rb.GetContacts(wallContactsBuffer);
+        for (int i = 0; i < count; i++)
+        {
+            if (Mathf.Abs(wallContactsBuffer[i].normal.x) > 0.7f)
+                return wallContactsBuffer[i].point.x < ctx.Position.x ? "left" : "right";
+        }
+
+        return "none";
+    }
+
+    private void CheckBossPushed()
+    {
+        if (!BossDebug.IsActive || ctx.IsMoveOrdered || !ctx.HasLivingPlayer)
+        {
+            uncommandedAnchorX = ctx.Position.x;
+            return;
+        }
+
+        float displacement = Mathf.Abs(ctx.Position.x - uncommandedAnchorX);
+        if (displacement <= 0.3f)
+            return;
+
+        float playerDist = Mathf.Abs(ctx.player.position.x - ctx.Position.x);
+        if (playerDist < 1.5f && Time.time >= nextPushLogTime)
+        {
+            BossDebug.BossPushed(uncommandedAnchorX, ctx.Position.x, displacement, playerDist);
+            nextPushLogTime = Time.time + 0.5f;
+        }
+        uncommandedAnchorX = ctx.Position.x;
     }
 
     private float CurrentOutsideDuration()
@@ -549,7 +598,7 @@ public class BossController : MonoBehaviour
         bool summarizeFight = FightActive;
         wantFight = false;
         FightActive = false;
-        StopRoutine("stopped");
+        StopRoutine("death");
         if (summarizeFight)
             BossDebug.Summary("bossDead", observedPlayerHealth != null ? observedPlayerHealth.CurrentHealth : 0f, CurrentOutsideDuration());
     }
@@ -708,7 +757,7 @@ public class BossController : MonoBehaviour
                                    ctx.HasLivingPlayer ? Mathf.Abs(ctx.player.position.x - ctx.Position.x) : -1f,
                                    candidates, excluded, chosenChoice, Time.time < adaptationUntil, traceSuffix,
                                    ctx.Position.x, ctx.HasLivingPlayer ? ctx.player.position.x : float.NaN,
-                                   RoomAwayFromPlayer(), DistanceOutsideArena());
+                                   RoomAwayFromPlayer(), DistanceOutsideArena(), EngageDistance);
             }
 #else
             BossDecisionLeaf leaf = phase.decisionTree.Evaluate(this, ctx);
@@ -1003,7 +1052,17 @@ public class BossController : MonoBehaviour
             Mathf.Abs(ctx.player.position.x - ctx.Position.x) > maxUsefulDistanceRatio * dash.EligibilityDistance)
             return "fueraDeAlcance";
 
+        if (ctx.HasLivingPlayer && IsProjectileOrHazardAction(action) &&
+            Mathf.Abs(ctx.player.position.x - ctx.Position.x) > EngageDistance)
+            return "demasiadoLejos";
+
         return null;
+    }
+
+    private static bool IsProjectileOrHazardAction(BossAction action)
+    {
+        return action is ProjectileBurstAction || action is ProjectileFanAction ||
+               action is ProjectilePairAction || action is ArenaHazardAction;
     }
 
     /// <summary>
@@ -1275,6 +1334,9 @@ public class BossController : MonoBehaviour
 
         ctx.SetContactDamage(false);
         ctx.StopHorizontal();
+#if UNITY_EDITOR || DEVELOPMENT_BUILD
+        ctx.ForceEndActiveAction(actionEndReason);
+#endif
         if (ctx.animator != null)
             ctx.animator.SetBool("Walking", false);
         EndRecovery();
